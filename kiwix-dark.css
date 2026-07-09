@@ -1,0 +1,481 @@
+/* ============================================================
+   kiwix-dark  v0.2  -  server-side dark mode for kiwix-serve
+   https://github.com/Heretikio/kiwix-dark   (GPL-3.0-or-later)
+
+   All theme rules below are GATED to dark mode: every selector is
+   scoped under  :root[data-kiwix-theme="dark"]  so LIGHT mode ships
+   ZERO overrides and the native kiwix look is left untouched.
+
+   The companion kiwix-dark.js resolves the effective theme
+   (auto | light | dark) and stamps data-kiwix-theme on <html> in
+   BOTH the top page and the same-origin ZIM content iframe. There
+   is deliberately no prefers-color-scheme media query in this
+   CSS: "auto" is resolved by the JS, not by the stylesheet.
+
+   Source palette ("refined cool/neutral dark"):
+     page bg #17181c · surface #22242a / #26282f · border #33363d
+     text #e6e6e6 / #a8adb5 · link #6aa3ff · visited #b98bff
+     new #f08a8a · code/pre #1d1f24 · table header #2b2e36
+   Covers libkiwix viewer chrome + welcome/library page and
+   MediaWiki (Vector-2022) content inside #content_iframe.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   Theme toggle button (#kiwix-theme-toggle)
+   NOT gated - must stay legible in BOTH light and dark. Base
+   style targets light/native chrome; the dark override below
+   retints it to match the dark toolbar.
+   ------------------------------------------------------------ */
+#kiwix-theme-toggle {
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.2;
+  padding: 5px 10px;
+  margin: 4px 6px;
+  border: 1px solid #999;
+  border-radius: 6px;
+  background-color: #f6f6f6;
+  color: #222;
+  cursor: pointer;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+#kiwix-theme-toggle:hover {
+  background-color: #e8e8e8;
+}
+#kiwix-theme-toggle:focus-visible {
+  outline: 2px solid #6aa3ff;
+  outline-offset: 1px;
+}
+
+/* Dark-mode retint of the toggle (gated, matches dark chrome) */
+:root[data-kiwix-theme="dark"] #kiwix-theme-toggle {
+  background-color: #26282f;
+  color: #e6e6e6;
+  border-color: #33363d;
+}
+:root[data-kiwix-theme="dark"] #kiwix-theme-toggle:hover {
+  background-color: #2f323a;
+}
+
+/* ============================================================
+   Gated dark theme
+   ============================================================ */
+:root[data-kiwix-theme="dark"] html,
+:root[data-kiwix-theme="dark"] body {
+  background-color: #17181c !important;
+  color: #e6e6e6 !important;
+}
+:root[data-kiwix-theme="dark"] ::selection {
+  background: #6aa3ff;
+  color: #17181c;
+}
+/* Kill light gradients + shadows everywhere by default */
+:root[data-kiwix-theme="dark"] * {
+  box-shadow: none !important;
+}
+/* =====================================================================
+   1) VIEWER CHROME - toolbar shell
+   ===================================================================== */
+:root[data-kiwix-theme="dark"] #content_iframe {
+  background-color: #17181c !important;
+}
+:root[data-kiwix-theme="dark"] #kiwixtoolbar,
+:root[data-kiwix-theme="dark"] .kiwix #kiwixtoolbar {
+  background-color: #22242a !important;
+  border-bottom: 1px solid #33363d !important;
+  color: #e6e6e6 !important;
+}
+:root[data-kiwix-theme="dark"] .kiwix #kiwixtoolbar button,
+:root[data-kiwix-theme="dark"] .kiwix #kiwixtoolbar input[type="submit"],
+:root[data-kiwix-theme="dark"] #kiwixtoolbar button,
+:root[data-kiwix-theme="dark"] #kiwixtoolbar input[type="submit"] {
+  background-color: #26282f !important;
+  color: #e6e6e6 !important;
+  border: 1px solid #33363d !important;
+}
+:root[data-kiwix-theme="dark"] .kiwix #kiwixtoolbar button:hover,
+:root[data-kiwix-theme="dark"] #kiwixtoolbar button:hover {
+  background-color: #2f323a !important;
+}
+/* Search box in toolbar */
+:root[data-kiwix-theme="dark"] #kiwixsearchbox,
+:root[data-kiwix-theme="dark"] #kiwixtoolbar input[type="text"],
+:root[data-kiwix-theme="dark"] #kiwixtoolbar input[type="search"],
+:root[data-kiwix-theme="dark"] .kiwix #kiwixsearchbox {
+  background-color: #1d1f24 !important;
+  color: #e6e6e6 !important;
+  border: 1px solid #33363d !important;
+}
+:root[data-kiwix-theme="dark"] #kiwixsearchbox::placeholder,
+:root[data-kiwix-theme="dark"] input::placeholder {
+  color: #a8adb5 !important;
+}
+/* Toolbar icon PNGs (home, random, etc.) - invert so dark icons show on dark */
+:root[data-kiwix-theme="dark"] #kiwixtoolbar .kiwixHome,
+:root[data-kiwix-theme="dark"] #kiwixtoolbar button img,
+:root[data-kiwix-theme="dark"] #kiwixtoolbar a img,
+:root[data-kiwix-theme="dark"] .kiwix #kiwixtoolbar button,
+:root[data-kiwix-theme="dark"] #kiwix_serve_taskbar_library_button,
+:root[data-kiwix-theme="dark"] #kiwix_serve_taskbar_home_button,
+:root[data-kiwix-theme="dark"] #kiwix_serve_taskbar_random_button {
+  filter: invert(0.9) hue-rotate(180deg) brightness(1.05);
+}
+/* Autocomplete suggestions dropdown */
+:root[data-kiwix-theme="dark"] .suggestion,
+:root[data-kiwix-theme="dark"] .ui-menu,
+:root[data-kiwix-theme="dark"] .ui-autocomplete,
+:root[data-kiwix-theme="dark"] #kiwix_suggestions {
+  background-color: #22242a !important;
+  color: #e6e6e6 !important;
+  border: 1px solid #33363d !important;
+}
+:root[data-kiwix-theme="dark"] .ui-menu-item:hover,
+:root[data-kiwix-theme="dark"] .suggestion:hover,
+:root[data-kiwix-theme="dark"] .ui-state-active,
+:root[data-kiwix-theme="dark"] .ui-state-focus {
+  background-color: #2f323a !important;
+  color: #ffffff !important;
+}
+/* =====================================================================
+   2) WELCOME / LIBRARY PAGE
+   ===================================================================== */
+:root[data-kiwix-theme="dark"] .kiwixNav,
+:root[data-kiwix-theme="dark"] .kiwixNav__filters {
+  background-color: #22242a !important;
+  color: #e6e6e6 !important;
+  border-color: #33363d !important;
+}
+:root[data-kiwix-theme="dark"] .kiwixHomeBody,
+:root[data-kiwix-theme="dark"] .kiwixHomeBody__results {
+  color: #a8adb5 !important;
+  background-color: #17181c !important;
+}
+/* Book grid tiles */
+:root[data-kiwix-theme="dark"] .book__list {
+  background-color: #17181c !important;
+}
+:root[data-kiwix-theme="dark"] .book__wrapper {
+  background-color: #22242a !important;
+  border: 1px solid #33363d !important;
+  color: #e6e6e6 !important;
+}
+:root[data-kiwix-theme="dark"] .book__wrapper:hover {
+  background-color: #26282f !important;
+}
+:root[data-kiwix-theme="dark"] .book__header,
+:root[data-kiwix-theme="dark"] .book__title {
+  color: #ffffff !important;
+}
+:root[data-kiwix-theme="dark"] .book__description {
+  color: #a8adb5 !important;
+}
+:root[data-kiwix-theme="dark"] .book__languageTag {
+  background-color: #26282f !important;
+  color: #e6e6e6 !important;
+  border: 1px solid #33363d !important;
+}
+:root[data-kiwix-theme="dark"] .book__download {
+  background-color: #00b4e4 !important;
+  color: #ffffff !important;
+}
+/* The fade-out gradient over long descriptions ends in #fff on light -
+   retint to the tile surface so it fades to dark, not white. */
+:root[data-kiwix-theme="dark"] .fadeOut {
+  background: linear-gradient(
+    rgba(34, 36, 42, 0),
+    rgba(34, 36, 42, 1)
+  ) !important;
+}
+:root[data-kiwix-theme="dark"] #kiwixfooter,
+:root[data-kiwix-theme="dark"] .kiwixfooter {
+  background-color: #17181c !important;
+  color: #a8adb5 !important;
+  border-top: 1px solid #33363d !important;
+}
+/* ---------- 2b) THE NATIVE <select> FILTER DROPDOWNS (must fix) ---------- */
+:root[data-kiwix-theme="dark"] .kiwixNav__select,
+:root[data-kiwix-theme="dark"] .kiwixNav__kiwixFilter,
+:root[data-kiwix-theme="dark"] #languageFilter,
+:root[data-kiwix-theme="dark"] #categoryFilter,
+:root[data-kiwix-theme="dark"] select.kiwixNav__select,
+:root[data-kiwix-theme="dark"] select.kiwixNav__kiwixFilter {
+  background-color: #22242a !important;
+  color: #e6e6e6 !important;
+  border: 1px solid #33363d !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  /* custom caret so the removed native arrow is replaced */
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%23a8adb5' stroke-width='1.6'/></svg>") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 8px center !important;
+  padding-right: 26px !important;
+}
+/* Native <option> rows inside the filters */
+:root[data-kiwix-theme="dark"] .kiwixNav__select option,
+:root[data-kiwix-theme="dark"] .kiwixNav__kiwixFilter option,
+:root[data-kiwix-theme="dark"] #languageFilter option,
+:root[data-kiwix-theme="dark"] #categoryFilter option {
+  background-color: #22242a !important;
+  color: #e6e6e6 !important;
+}
+/* Search input + button on the welcome page */
+:root[data-kiwix-theme="dark"] .kiwixSearch,
+:root[data-kiwix-theme="dark"] #searchFilter,
+:root[data-kiwix-theme="dark"] input.kiwixSearch {
+  background-color: #1d1f24 !important;
+  color: #e6e6e6 !important;
+  border: 1px solid #33363d !important;
+}
+:root[data-kiwix-theme="dark"] .kiwixSearch::placeholder {
+  color: #a8adb5 !important;
+}
+:root[data-kiwix-theme="dark"] .kiwixButton,
+:root[data-kiwix-theme="dark"] #searchButton {
+  background-color: #26282f !important;
+  color: #e6e6e6 !important;
+  border: 1px solid #33363d !important;
+}
+:root[data-kiwix-theme="dark"] .kiwixButton:hover,
+:root[data-kiwix-theme="dark"] #searchButton:hover {
+  background-color: #2f323a !important;
+}
+/* =====================================================================
+   3) MEDIAWIKI CONTENT (Vector-2022) inside #content_iframe
+   ===================================================================== */
+:root[data-kiwix-theme="dark"] body.mediawiki,
+:root[data-kiwix-theme="dark"] .mw-body,
+:root[data-kiwix-theme="dark"] .mw-page-container,
+:root[data-kiwix-theme="dark"] .mw-page-container-inner,
+:root[data-kiwix-theme="dark"] .mw-content-container,
+:root[data-kiwix-theme="dark"] main#content.mw-body,
+:root[data-kiwix-theme="dark"] main#content,
+:root[data-kiwix-theme="dark"] #bodyContent,
+:root[data-kiwix-theme="dark"] #mw-content-text,
+:root[data-kiwix-theme="dark"] .mw-parser-output,
+:root[data-kiwix-theme="dark"] .vector-body,
+:root[data-kiwix-theme="dark"] .mw-header,
+:root[data-kiwix-theme="dark"] .vector-header,
+:root[data-kiwix-theme="dark"] .vector-header-container,
+:root[data-kiwix-theme="dark"] .mw-footer-container,
+:root[data-kiwix-theme="dark"] .vector-page-titlebar {
+  background-color: #17181c !important;
+  color: #e6e6e6 !important;
+}
+/* Body copy */
+:root[data-kiwix-theme="dark"] p,
+:root[data-kiwix-theme="dark"] li,
+:root[data-kiwix-theme="dark"] dd,
+:root[data-kiwix-theme="dark"] dt,
+:root[data-kiwix-theme="dark"] td,
+:root[data-kiwix-theme="dark"] th,
+:root[data-kiwix-theme="dark"] caption,
+:root[data-kiwix-theme="dark"] figcaption,
+:root[data-kiwix-theme="dark"] .mw-parser-output {
+  color: #e6e6e6 !important;
+}
+/* Headings */
+:root[data-kiwix-theme="dark"] #firstHeading,
+:root[data-kiwix-theme="dark"] .firstHeading,
+:root[data-kiwix-theme="dark"] .mw-heading,
+:root[data-kiwix-theme="dark"] .mw-heading2,
+:root[data-kiwix-theme="dark"] .mw-heading3,
+:root[data-kiwix-theme="dark"] .mw-heading4,
+:root[data-kiwix-theme="dark"] h1,
+:root[data-kiwix-theme="dark"] h2,
+:root[data-kiwix-theme="dark"] h3,
+:root[data-kiwix-theme="dark"] h4,
+:root[data-kiwix-theme="dark"] h5,
+:root[data-kiwix-theme="dark"] h6 {
+  color: #f2f2f2 !important;
+  border-bottom-color: #33363d !important;
+}
+/* Links */
+:root[data-kiwix-theme="dark"] a,
+:root[data-kiwix-theme="dark"] a.external,
+:root[data-kiwix-theme="dark"] .mw-parser-output a {
+  color: #6aa3ff !important;
+}
+:root[data-kiwix-theme="dark"] a:visited,
+:root[data-kiwix-theme="dark"] .mw-parser-output a:visited {
+  color: #b98bff !important;
+}
+:root[data-kiwix-theme="dark"] a.new,
+:root[data-kiwix-theme="dark"] .mw-parser-output a.new {
+  color: #f08a8a !important;
+}
+:root[data-kiwix-theme="dark"] a.mw-selflink,
+:root[data-kiwix-theme="dark"] .mw-selflink {
+  color: #e6e6e6 !important;
+  font-weight: bold;
+}
+/* Infobox */
+:root[data-kiwix-theme="dark"] .infobox,
+:root[data-kiwix-theme="dark"] .infobox-full-data,
+:root[data-kiwix-theme="dark"] .infobox tr,
+:root[data-kiwix-theme="dark"] .infobox td,
+:root[data-kiwix-theme="dark"] .infobox th {
+  background-color: #22242a !important;
+  color: #e6e6e6 !important;
+  border-color: #33363d !important;
+}
+:root[data-kiwix-theme="dark"] .infobox-above,
+:root[data-kiwix-theme="dark"] .infobox-title,
+:root[data-kiwix-theme="dark"] .infobox-header,
+:root[data-kiwix-theme="dark"] .infobox-subheader {
+  background-color: #2b2e36 !important;
+  color: #f2f2f2 !important;
+}
+/* Navbox / hatnote / sidebars */
+:root[data-kiwix-theme="dark"] .navbox,
+:root[data-kiwix-theme="dark"] .navbox-inner,
+:root[data-kiwix-theme="dark"] .navbox-group,
+:root[data-kiwix-theme="dark"] .navbox-list,
+:root[data-kiwix-theme="dark"] .navbox-title,
+:root[data-kiwix-theme="dark"] .navbox-abovebelow,
+:root[data-kiwix-theme="dark"] .sidebar,
+:root[data-kiwix-theme="dark"] .vertical-navbox {
+  background-color: #22242a !important;
+  color: #e6e6e6 !important;
+  border-color: #33363d !important;
+}
+:root[data-kiwix-theme="dark"] .navbox-group,
+:root[data-kiwix-theme="dark"] .navbox-title {
+  background-color: #2b2e36 !important;
+}
+:root[data-kiwix-theme="dark"] .hatnote,
+:root[data-kiwix-theme="dark"] .dablink,
+:root[data-kiwix-theme="dark"] .rellink {
+  background-color: #1d1f24 !important;
+  color: #a8adb5 !important;
+  border-color: #33363d !important;
+}
+:root[data-kiwix-theme="dark"] blockquote {
+  background-color: #1d1f24 !important;
+  color: #e6e6e6 !important;
+  border-left: 4px solid #33363d !important;
+}
+/* =====================================================================
+   4) TABLES
+   ===================================================================== */
+:root[data-kiwix-theme="dark"] table,
+:root[data-kiwix-theme="dark"] .wikitable {
+  background-color: #22242a !important;
+  color: #e6e6e6 !important;
+  border-color: #33363d !important;
+}
+:root[data-kiwix-theme="dark"] .wikitable > tr > th,
+:root[data-kiwix-theme="dark"] .wikitable > * > tr > th,
+:root[data-kiwix-theme="dark"] .wikitable th,
+:root[data-kiwix-theme="dark"] table th {
+  background-color: #2b2e36 !important;
+  color: #f2f2f2 !important;
+  border-color: #33363d !important;
+}
+:root[data-kiwix-theme="dark"] .wikitable > tr > td,
+:root[data-kiwix-theme="dark"] .wikitable > * > tr > td,
+:root[data-kiwix-theme="dark"] .wikitable td,
+:root[data-kiwix-theme="dark"] table td {
+  border-color: #33363d !important;
+}
+/* zebra striping if present */
+:root[data-kiwix-theme="dark"] .wikitable tr:nth-child(even),
+:root[data-kiwix-theme="dark"] table.mw-datatable tr:nth-child(even) {
+  background-color: #26282f !important;
+}
+/* =====================================================================
+   5) THUMBNAILS / IMAGES / FIGURES
+   ===================================================================== */
+:root[data-kiwix-theme="dark"] .thumb,
+:root[data-kiwix-theme="dark"] .thumbinner,
+:root[data-kiwix-theme="dark"] figure,
+:root[data-kiwix-theme="dark"] .mw-default-size {
+  background-color: #22242a !important;
+  border-color: #33363d !important;
+}
+:root[data-kiwix-theme="dark"] .thumbinner {
+  border: 1px solid #33363d !important;
+}
+:root[data-kiwix-theme="dark"] .thumbcaption,
+:root[data-kiwix-theme="dark"] figcaption,
+:root[data-kiwix-theme="dark"] .mw-caption {
+  color: #a8adb5 !important;
+  background-color: transparent !important;
+}
+/* Dim raster/vector media, do NOT invert (keeps diagrams readable) */
+:root[data-kiwix-theme="dark"] img,
+:root[data-kiwix-theme="dark"] .thumbimage,
+:root[data-kiwix-theme="dark"] figure img {
+  filter: brightness(0.85);
+}
+/* Never dim tiny inline UI icons that are meant to be crisp */
+:root[data-kiwix-theme="dark"] img.mw-file-element[width][height] {
+  /* leave default filter; brightness above already mild */
+}
+/* =====================================================================
+   6) REFERENCES / CITATIONS / CODE
+   ===================================================================== */
+:root[data-kiwix-theme="dark"] .reference,
+:root[data-kiwix-theme="dark"] .reference a,
+:root[data-kiwix-theme="dark"] .cite-bracket {
+  color: #6aa3ff !important;
+}
+:root[data-kiwix-theme="dark"] .references,
+:root[data-kiwix-theme="dark"] .reflist,
+:root[data-kiwix-theme="dark"] ol.references,
+:root[data-kiwix-theme="dark"] .reflist li,
+:root[data-kiwix-theme="dark"] .mw-references-wrap {
+  color: #a8adb5 !important;
+  background-color: transparent !important;
+}
+:root[data-kiwix-theme="dark"] .reference-text {
+  color: #e6e6e6 !important;
+}
+:root[data-kiwix-theme="dark"] :target,
+:root[data-kiwix-theme="dark"] .mw-parser-output .reference-text:target {
+  background-color: #2b2e36 !important;
+}
+:root[data-kiwix-theme="dark"] pre,
+:root[data-kiwix-theme="dark"] code,
+:root[data-kiwix-theme="dark"] kbd,
+:root[data-kiwix-theme="dark"] samp,
+:root[data-kiwix-theme="dark"] tt,
+:root[data-kiwix-theme="dark"] .mw-code,
+:root[data-kiwix-theme="dark"] .mw-highlight {
+  background-color: #1d1f24 !important;
+  color: #e6e6e6 !important;
+  border: 1px solid #33363d !important;
+}
+/* Message / notice boxes */
+:root[data-kiwix-theme="dark"] .mbox,
+:root[data-kiwix-theme="dark"] .ambox,
+:root[data-kiwix-theme="dark"] .ombox,
+:root[data-kiwix-theme="dark"] .tmbox,
+:root[data-kiwix-theme="dark"] .cmbox,
+:root[data-kiwix-theme="dark"] .fmbox,
+:root[data-kiwix-theme="dark"] .messagebox {
+  background-color: #22242a !important;
+  color: #e6e6e6 !important;
+  border-color: #33363d !important;
+}
+/* Table of contents */
+:root[data-kiwix-theme="dark"] .toc,
+:root[data-kiwix-theme="dark"] #toc,
+:root[data-kiwix-theme="dark"] .vector-toc,
+:root[data-kiwix-theme="dark"] .mw-table-of-contents {
+  background-color: #22242a !important;
+  color: #e6e6e6 !important;
+  border-color: #33363d !important;
+}
+/* Horizontal rules + generic borders */
+:root[data-kiwix-theme="dark"] hr {
+  border-color: #33363d !important;
+  background-color: #33363d !important;
+}
+/* Kill any leftover light gradient backgrounds MediaWiki paints */
+:root[data-kiwix-theme="dark"] .mw-parser-output [style*="gradient"],
+:root[data-kiwix-theme="dark"] .mw-header,
+:root[data-kiwix-theme="dark"] .vector-header {
+  background-image: none !important;
+}

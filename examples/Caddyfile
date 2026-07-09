@@ -1,0 +1,62 @@
+# ============================================================
+# kiwix-dark - Caddy reverse proxy for kiwix-serve
+#
+# Equivalent of the nginx example, using the third-party
+# `replace-response` plugin to inject our two tags into every HTML
+# page (Caddy core has no sub_filter). It also rewrites the ZIM
+# content served inside #content_iframe because that content is
+# proxied through this same site.
+#
+# BUILD REQUIREMENT:
+#   The replace-response handler is NOT in stock Caddy. Build a
+#   Caddy binary that includes it:
+#
+#     xcaddy build --with github.com/caddyserver/replace-response
+#
+#   (or `caddy add-package github.com/caddyserver/replace-response`
+#    on a Caddy built with the package manager.)
+#
+# COMPRESSION CAVEAT:
+#   replace-response can only rewrite an uncompressed upstream body,
+#   exactly like nginx sub_filter. We strip the upstream-facing
+#   Accept-Encoding header so kiwix-serve returns plain HTML; Caddy
+#   still negotiates compression with the client via `encode`.
+# ============================================================
+
+:8090 {
+	# Serve the two injected assets from disk. `file_server` streams
+	# them; matchers keep everything else going to the proxy.
+	@css path /kiwix-dark.css
+	@js  path /kiwix-dark.js
+
+	handle @css {
+		header Content-Type text/css
+		root * /opt/kiwix-dark
+		rewrite * /kiwix-dark.css
+		file_server
+	}
+	handle @js {
+		header Content-Type application/javascript
+		root * /opt/kiwix-dark
+		rewrite * /kiwix-dark.js
+		file_server
+	}
+
+	# Everything else: proxy to kiwix-serve and inject the tags.
+	handle {
+		# Force an uncompressed upstream body so replace-response works.
+		reverse_proxy 127.0.0.1:8080 {
+			header_up Accept-Encoding ""
+		}
+
+		# Inject <link> + <script> immediately before </head>.
+		# replace_response only touches text/html by default.
+		replace_response {
+			content_type text/html*
+			"</head>" `<link rel="stylesheet" href="/kiwix-dark.css"><script src="/kiwix-dark.js" defer></script></head>`
+		}
+	}
+
+	# Optional: compress the FINAL response to the client.
+	encode gzip zstd
+}
